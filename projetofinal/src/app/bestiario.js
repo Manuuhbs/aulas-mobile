@@ -19,16 +19,12 @@ export default function Bestiario() {
   const [poder, setPoder] = useState("");
   const [guardaDados, setGuardaDados] = useState({});
   const [idEditando, setIdEditando] = useState(0);
-  // cria um objeto chamado API, que irá guardar o link da API, para facilitar na requisição
   const API = "https://6aeb6b94ee39618d7bf84d81.mockapi.io/Monstro";
-  //função buscar, onde puxa deste objeto e guarda tudo na variavel guardaDados
   async function buscar() {
     const resposta = await fetch(API);
     const dados = await resposta.json();
     setGuardaDados(dados);
   }
-
-  //função para salvar um Monstro novo, com devidas conversões quando contém números
   async function salvar() {
     if (!nome.trim() || !habitat.trim() || !perigo.trim()) {
       Alert.alert("Os campos devem ser preenchidos!");
@@ -63,7 +59,6 @@ export default function Bestiario() {
       setIdEditando(0);
     }
 
-    //limpa os campos e busca de novo os produtos novos
     setNome("");
     setHabitat("");
     setPerigo("");
