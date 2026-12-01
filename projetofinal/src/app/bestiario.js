@@ -1,4 +1,4 @@
-import { useState, useEffect, Alert } from "react";
+import { useState, useEffect } from "react";
 import {
   Button,
   StyleSheet,
@@ -8,20 +8,20 @@ import {
   View,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack } from "expo-router";
 
-export default function Cnpj() {
+export default function Bestiario() {
   const [nome, setNome] = useState("");
-  const [tipo, setTipo] = useState("");
-  const [preco, setPreco] = useState("");
-  const [quantidade, setQuantidade] = useState("");
-  const [descricao, setDescricao] = useState("");
+  const [habitat, setHabitat] = useState("");
+  const [perigo, setPerigo] = useState("");
+  const [poder, setPoder] = useState("");
   const [guardaDados, setGuardaDados] = useState({});
   const [idEditando, setIdEditando] = useState(0);
   // cria um objeto chamado API, que irá guardar o link da API, para facilitar na requisição
-  const API = "https://6aeb6b94ee39618d7bf84d81.mockapi.io/Produto";
+  const API = "https://6aeb6b94ee39618d7bf84d81.mockapi.io/Monstro";
   //função buscar, onde puxa deste objeto e guarda tudo na variavel guardaDados
   async function buscar() {
     const resposta = await fetch(API);
@@ -29,18 +29,24 @@ export default function Cnpj() {
     setGuardaDados(dados);
   }
 
-  //função para salvar um produto novo, com devidas conversões quando contém números
+  //função para salvar um Monstro novo, com devidas conversões quando contém números
   async function salvar() {
+    if (!nome.trim() || !habitat.trim() || !perigo.trim()) {
+      Alert.alert("Os campos devem ser preenchidos!");
+      return;
+    } else if (perigo.trim() < 1 || perigo.trim() > 5) {
+      Alert.alert("os numeros devem ser de 1 a 5!");
+      return;
+    }
     if (idEditando == 0) {
       await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           nome: nome.trim(),
-          tipo: tipo.trim(),
-          preco: Number(preco),
-          quantidade: parseInt(quantidade),
-          descricao: descricao.trim(),
+          habitat: habitat.trim(),
+          perigo: parseInt(perigo),
+          poder: poder.trim(),
         }),
       });
     } else {
@@ -48,11 +54,11 @@ export default function Cnpj() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nome: nome,
-          tipo: tipo.trim(),
-          preco: Number(preco),
-          descricao: descricao.trim(),
-          quantidade: parseInt(quantidade),
+          nome: nome.trim(),
+          habitat: habitat.trim(),
+          perigo: Number(perigo),
+          poder: poder.trim(),
+          perigo: parseInt(perigo),
         }),
       });
       setIdEditando(0);
@@ -60,10 +66,9 @@ export default function Cnpj() {
 
     //limpa os campos e busca de novo os produtos novos
     setNome("");
-    setTipo("");
-    setPreco("");
-    setQuantidade("");
-    setDescricao("");
+    setHabitat("");
+    setPerigo("");
+    setPoder("");
     buscar();
   }
 
@@ -72,56 +77,47 @@ export default function Cnpj() {
       method: "DELETE",
     });
     setNome("");
-    setTipo("");
-    setPreco("");
-    setQuantidade("");
-    setDescricao("");
+    setHabitat("");
+    setPerigo("");
+    setPoder("");
     buscar();
   }
   async function editar(item) {
     setIdEditando(item.id);
     setNome(item.nome);
-    setTipo(item.tipo);
-    setPreco(String(item.preco));
-    setQuantidade(String(item.quantidade));
-    setDescricao(item.descricao);
+    setHabitat(item.habitat);
+    setPerigo(String(item.perigo));
+    setPoder(item.poder);
   }
   useEffect(() => {
     buscar();
   }, []);
   return (
     <SafeAreaView style={styles.tela} edges={["bottom"]}>
-      <Stack.Screen options={{ title: "Produtos" }} />
+      <Stack.Screen options={{ title: "Bestiário" }} />
       <TextInput
         style={styles.campo}
         value={nome}
         onChangeText={setNome}
-        placeholder="insira o nome do produto"
+        placeholder="insira o nome do monstro"
       />
       <TextInput
         style={styles.campo}
-        value={tipo}
-        onChangeText={setTipo}
-        placeholder="insira o tipo do produto"
+        value={habitat}
+        onChangeText={setHabitat}
+        placeholder="insira o habitat do monstro"
       />
       <TextInput
         style={styles.campo}
-        value={preco}
-        onChangeText={setPreco}
-        placeholder="insira o preco do produto"
+        value={perigo}
+        onChangeText={setPerigo}
+        placeholder="insira o perigo do monstro de 1 a 5"
       />
       <TextInput
         style={styles.campo}
-        value={quantidade}
-        onChangeText={setQuantidade}
-        placeholder="insira a quantidade do produto"
-        keyboardType="numeric"
-      />
-      <TextInput
-        style={styles.campo}
-        value={descricao}
-        onChangeText={setDescricao}
-        placeholder="insira a descricao do produto"
+        value={poder}
+        onChangeText={setPoder}
+        placeholder="insira o poder do monstro"
       />
       <Button title="Salvar na API" onPress={salvar} color={"#ea00ff"} />
       <Button
@@ -136,8 +132,8 @@ export default function Cnpj() {
         renderItem={({ item }) => (
           <TouchableOpacity onPress={() => editar(item)}>
             <Text style={styles.item}>
-              {item.id} - {item.nome} - {item.tipo} - {item.preco} -
-              {item.quantidade} - {item.descricao}
+              {item.id} - {item.nome} - {item.habitat} - {item.perigo} -
+              {item.poder}
             </Text>
           </TouchableOpacity>
         )}

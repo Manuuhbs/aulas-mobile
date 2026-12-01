@@ -14,7 +14,7 @@ export default function Inicio() {
     <SafeAreaView style={styles.container}>
       <Stack.Screen options={{ title: "Projeto Final" }} />
       <View style={styles.retangulos}>
-        <Link href="/aula1" style={styles.link}>
+        <Link href="/bestiario" style={styles.link}>
           Bestiário
         </Link>
       </View>
