@@ -1,17 +1,16 @@
 import { useState, useEffect } from "react";
 import {
-  Button,
   StyleSheet,
   Text,
   TextInput,
   FlatList,
   View,
   TouchableOpacity,
-  ScrollView,
   Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 export default function Bestiario() {
   const [nome, setNome] = useState("");
@@ -80,6 +79,7 @@ export default function Bestiario() {
     setHabitat("");
     setPerigo("");
     setPoder("");
+    setIdEditando(0);
     buscar();
   }
   async function editar(item) {
@@ -92,49 +92,198 @@ export default function Bestiario() {
   useEffect(() => {
     buscar();
   }, []);
+
   return (
     <SafeAreaView style={styles.tela} edges={["bottom"]}>
+      <StatusBar style="light" />
       <Stack.Screen options={{ title: "Bestiário" }} />
-      <TextInput
-        style={styles.campo}
-        value={nome}
-        onChangeText={setNome}
-        placeholder="insira o nome do monstro"
-      />
-      <TextInput
-        style={styles.campo}
-        value={habitat}
-        onChangeText={setHabitat}
-        placeholder="insira o habitat do monstro"
-      />
-      <TextInput
-        style={styles.campo}
-        value={perigo}
-        onChangeText={setPerigo}
-        placeholder="insira o perigo do monstro de 1 a 5"
-      />
-      <TextInput
-        style={styles.campo}
-        value={poder}
-        onChangeText={setPoder}
-        placeholder="insira o poder do monstro"
-      />
-      <Button title="Salvar na API" onPress={salvar} color={"#ea00ff"} />
-      <Button
-        title="Excluir"
-        onPress={() => excluir(idEditando)}
-        color={"#00ff15"}
-      />
+
+      <View style={styles.hudHeader}>
+        <View style={styles.hudTituloArea}>
+          <View style={styles.hudBarraVertical} />
+          <View>
+            <Text style={styles.hudSubtitulo}>CODEX DO CAÇADOR</Text>
+            <Text style={styles.hudTitulo}>REGISTRO DE CRIATURAS</Text>
+          </View>
+        </View>
+        <View style={styles.hudContador}>
+          <Text style={styles.hudContadorNumero}>
+            {Array.isArray(guardaDados) ? guardaDados.length : 0}
+          </Text>
+          <Text style={styles.hudContadorLabel}>ALVOS</Text>
+        </View>
+      </View>
+
+      <View
+        style={[
+          styles.painelFormulario,
+          idEditando !== 0 && styles.painelFormularioEditando,
+        ]}
+      >
+        <View style={styles.painelTopo}>
+          <View
+            style={[
+              styles.pontoStatus,
+              idEditando !== 0 && styles.pontoStatusEditando,
+            ]}
+          />
+          <Text style={styles.painelTitulo}>
+            {idEditando !== 0
+              ? `EDITANDO CRIATURA #${idEditando}`
+              : "NOVA CRIATURA"}
+          </Text>
+        </View>
+
+        <View style={styles.grupoCampo}>
+          <Text style={styles.labelCampo}>NOME</Text>
+          <TextInput
+            style={styles.campo}
+            value={nome}
+            onChangeText={setNome}
+            placeholder="insira o nome do monstro"
+            placeholderTextColor="#6E5D60"
+          />
+        </View>
+
+        <View style={styles.grupoCampo}>
+          <Text style={styles.labelCampo}>HABITAT</Text>
+          <TextInput
+            style={styles.campo}
+            value={habitat}
+            onChangeText={setHabitat}
+            placeholder="insira o habitat do monstro"
+            placeholderTextColor="#6E5D60"
+          />
+        </View>
+
+        <View style={styles.linhaCampos}>
+          <View style={[styles.grupoCampo, styles.campoPerigoWrapper]}>
+            <Text style={styles.labelCampo}>PERIGO (1-5)</Text>
+            <TextInput
+              style={styles.campo}
+              value={perigo}
+              onChangeText={setPerigo}
+              placeholder="1 a 5"
+              placeholderTextColor="#6E5D60"
+            />
+          </View>
+
+          <View style={[styles.grupoCampo, styles.campoPoderWrapper]}>
+            <Text style={styles.labelCampo}>PODER</Text>
+            <TextInput
+              style={styles.campo}
+              value={poder}
+              onChangeText={setPoder}
+              placeholder="insira o poder do monstro"
+              placeholderTextColor="#6E5D60"
+            />
+          </View>
+        </View>
+
+        <View style={styles.linhaBotoes}>
+          <TouchableOpacity
+            style={styles.botaoSalvar}
+            onPress={salvar}
+            activeOpacity={0.82}
+          >
+            <Text style={styles.botaoSalvarTexto}>Salvar na API</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.botaoExcluir}
+            onPress={() => excluir(idEditando)}
+            activeOpacity={0.82}
+          >
+            <Text style={styles.botaoExcluirTexto}>Excluir</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={styles.divisorLista}>
+        <View style={styles.divisorLinha} />
+        <Text style={styles.divisorTexto}>CRIATURAS CATALOGADAS</Text>
+        <View style={styles.divisorLinha} />
+      </View>
 
       <FlatList
         style={styles.lista}
+        contentContainerStyle={styles.listaConteudo}
         data={guardaDados}
         renderItem={({ item }) => (
-          <TouchableOpacity onPress={() => editar(item)}>
-            <Text style={styles.item}>
-              {item.id} - {item.nome} - {item.habitat} - {item.perigo} -
-              {item.poder}
-            </Text>
+          <TouchableOpacity
+            onPress={() => editar(item)}
+            activeOpacity={0.82}
+            style={[
+              styles.card,
+              idEditando === item.id && styles.cardSelecionado,
+            ]}
+          >
+            <View
+              style={[
+                styles.cardAcentoLateral,
+                (idEditando === item.id || item.perigo >= 4) &&
+                  styles.cardAcentoCritico,
+              ]}
+            />
+
+            <View style={styles.cardConteudo}>
+              <View style={styles.cardTopo}>
+                <View style={styles.cardIdentidade}>
+                  <View style={styles.idBadge}>
+                    <Text style={styles.idBadgeTexto}>#{item.id}</Text>
+                  </View>
+                  <Text style={styles.cardNome} numberOfLines={1}>
+                    {item.nome}
+                  </Text>
+                </View>
+
+                <Text
+                  style={[
+                    styles.cardAcaoHint,
+                    idEditando === item.id && styles.cardAcaoHintAtivo,
+                  ]}
+                >
+                  {idEditando === item.id ? "EDITANDO" : "EDITAR"}
+                </Text>
+              </View>
+
+              <View style={styles.perigoContainer}>
+                <View style={styles.barrasRow}>
+                  {[1, 2, 3, 4, 5].map((nivel) => (
+                    <View
+                      key={nivel}
+                      style={[
+                        styles.barraSegmento,
+                        nivel <= item.perigo
+                          ? item.perigo >= 4
+                            ? styles.barraSegmentoCritico
+                            : styles.barraSegmentoAtivo
+                          : styles.barraSegmentoInativo,
+                      ]}
+                    />
+                  ))}
+                </View>
+                <Text style={styles.perigoTexto}>PERIGO {item.perigo}/5</Text>
+              </View>
+
+              <View style={styles.statsBox}>
+                <View style={styles.statLinha}>
+                  <Text style={styles.statLabel}>HABITAT</Text>
+                  <Text style={styles.statValor} numberOfLines={1}>
+                    {item.habitat}
+                  </Text>
+                </View>
+
+                <View style={styles.statDivisor} />
+
+                <View style={styles.statLinha}>
+                  <Text style={styles.statLabel}>PODER</Text>
+                  <Text style={styles.statValor} numberOfLines={1}>
+                    {item.poder}
+                  </Text>
+                </View>
+              </View>
+            </View>
           </TouchableOpacity>
         )}
       />
@@ -145,39 +294,330 @@ export default function Bestiario() {
 const styles = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: "#FFFFFF",
-    padding: 16,
-    gap: 6,
+    backgroundColor: "#080607",
+    paddingHorizontal: 14,
+    paddingTop: 10,
   },
 
-  campo: {
+  hudHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#120A0C",
     borderWidth: 1,
-    borderColor: "#D9DDE3",
+    borderColor: "#4A0505",
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 10,
+  },
+  hudTituloArea: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  hudBarraVertical: {
+    width: 4,
+    height: 30,
+    borderRadius: 2,
+    backgroundColor: "#B91C1C",
+  },
+  hudSubtitulo: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1.4,
+    color: "#DC2626",
+  },
+  hudTitulo: {
+    fontSize: 15,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    color: "#F5EFEA",
+  },
+  hudContador: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#1D090B",
+    borderWidth: 1,
+    borderColor: "#7A0303",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  hudContadorNumero: {
+    fontSize: 16,
+    fontWeight: "900",
+    color: "#FFFFFF",
+  },
+  hudContadorLabel: {
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1,
+    color: "#D1A3A3",
+  },
+
+  painelFormulario: {
+    backgroundColor: "#110B0D",
+    borderWidth: 1.5,
+    borderColor: "#4F0505",
     borderRadius: 12,
     padding: 12,
-    fontSize: 16,
-    marginBottom: 6,
+    gap: 8,
+  },
+  painelFormularioEditando: {
+    borderColor: "#DC2626",
+    backgroundColor: "#170B0E",
+  },
+  painelTopo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    marginBottom: 2,
+  },
+  pontoStatus: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#7A0303",
+  },
+  pontoStatusEditando: {
+    backgroundColor: "#EF4444",
+  },
+  painelTitulo: {
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 1,
+    color: "#E8DCD9",
   },
 
-  erro: {
-    marginTop: 16,
-    color: "#B91C1C",
+  grupoCampo: {
+    gap: 3,
+  },
+  labelCampo: {
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1,
+    color: "#B89B9E",
+    marginLeft: 2,
+  },
+  campo: {
+    backgroundColor: "#090607",
+    borderWidth: 1,
+    borderColor: "#3D1216",
+    borderRadius: 8,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    fontSize: 14,
+    color: "#F5EFEA",
+  },
+  linhaCampos: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  campoPerigoWrapper: {
+    width: 104,
+  },
+  campoPoderWrapper: {
+    flex: 1,
   },
 
-  titulo: {
-    fontSize: 16,
-    fontWeight: "600",
+  linhaBotoes: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 4,
   },
+  botaoSalvar: {
+    flex: 2,
+    backgroundColor: "#7A0303",
+    borderWidth: 1.5,
+    borderColor: "#DC2626",
+    borderRadius: 8,
+    paddingVertical: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  botaoSalvarTexto: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "800",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  botaoExcluir: {
+    flex: 1,
+    backgroundColor: "#1A0A0D",
+    borderWidth: 1.5,
+    borderColor: "#7A0303",
+    borderRadius: 8,
+    paddingVertical: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  botaoExcluirTexto: {
+    color: "#F87171",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 0.9,
+    textTransform: "uppercase",
+  },
+
+  divisorLista: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  divisorLinha: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#380D11",
+  },
+  divisorTexto: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1.4,
+    color: "#A67C80",
+  },
+
   lista: {
     flex: 1,
-    marginTop: 16,
   },
-  item: {
-    backgroundColor: "#F1F3F6",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
-    fontSize: 15,
-    color: "#111827",
+  listaConteudo: {
+    paddingBottom: 16,
+    gap: 10,
+  },
+
+  card: {
+    flexDirection: "row",
+    backgroundColor: "#120B0D",
+    borderWidth: 1.5,
+    borderColor: "#3E080A",
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  cardSelecionado: {
+    backgroundColor: "#1D0B0E",
+    borderColor: "#DC2626",
+  },
+  cardAcentoLateral: {
+    width: 5,
+    backgroundColor: "#7A0303",
+  },
+  cardAcentoCritico: {
+    backgroundColor: "#DC2626",
+  },
+  cardConteudo: {
+    flex: 1,
+    padding: 12,
+    gap: 8,
+  },
+  cardTopo: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  cardIdentidade: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  idBadge: {
+    backgroundColor: "#7A0303",
+    borderRadius: 5,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  idBadgeTexto: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  cardNome: {
+    flex: 1,
+    color: "#F5EFEA",
+    fontSize: 16,
+    fontWeight: "800",
+    letterSpacing: 0.3,
+  },
+  cardAcaoHint: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    color: "#9E787C",
+  },
+  cardAcaoHintAtivo: {
+    color: "#FCA5A5",
+  },
+
+  perigoContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  barrasRow: {
+    flex: 1,
+    flexDirection: "row",
+    gap: 4,
+  },
+  barraSegmento: {
+    flex: 1,
+    height: 7,
+    borderRadius: 2,
+    borderWidth: 1,
+  },
+  barraSegmentoAtivo: {
+    backgroundColor: "#991B1B",
+    borderColor: "#DC2626",
+  },
+  barraSegmentoCritico: {
+    backgroundColor: "#DC2626",
+    borderColor: "#F87171",
+  },
+  barraSegmentoInativo: {
+    backgroundColor: "#1B1113",
+    borderColor: "#341B1E",
+  },
+  perigoTexto: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.8,
+    color: "#E09F9F",
+  },
+
+  statsBox: {
+    backgroundColor: "#090607",
+    borderWidth: 1,
+    borderColor: "#2C1014",
+    borderRadius: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    gap: 5,
+  },
+  statLinha: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  statDivisor: {
+    height: 1,
+    backgroundColor: "#210E11",
+  },
+  statLabel: {
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 0.9,
+    color: "#A84A4E",
+  },
+  statValor: {
+    flex: 1,
+    textAlign: "right",
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#E5DCDA",
   },
 });
