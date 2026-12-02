@@ -30,7 +30,7 @@ export default function Bestiario() {
       Alert.alert("Os campos devem ser preenchidos!");
       return;
     } else if (perigo.trim() < 1 || perigo.trim() > 5) {
-      Alert.alert("os numeros devem ser de 1 a 5!");
+      Alert.alert("Os números devem ser de 1 a 5!");
       return;
     }
     if (idEditando == 0) {
@@ -135,7 +135,7 @@ export default function Bestiario() {
             style={styles.campo}
             value={nome}
             onChangeText={setNome}
-            placeholder="insira o nome do monstro"
+            placeholder="Insira o nome do monstro"
             placeholderTextColor="#6E5D60"
           />
         </View>
@@ -146,7 +146,7 @@ export default function Bestiario() {
             style={styles.campo}
             value={habitat}
             onChangeText={setHabitat}
-            placeholder="insira o habitat do monstro"
+            placeholder="Insira o habitat do monstro"
             placeholderTextColor="#6E5D60"
           />
         </View>
@@ -169,7 +169,7 @@ export default function Bestiario() {
               style={styles.campo}
               value={poder}
               onChangeText={setPoder}
-              placeholder="insira o poder do monstro"
+              placeholder="Insira o poder do monstro"
               placeholderTextColor="#6E5D60"
             />
           </View>
